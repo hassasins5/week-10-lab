@@ -1,0 +1,162 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class WorkshopForm {
+    public static void main(String[] args) {
+        JFrame f = new JFrame("Workshop Registration Form");
+       
+
+        JLabel title = new JLabel("Workshop registration");
+        title.setFont(new Font("Arial", Font.BOLD, 16));
+        title.setBounds(20, 10, 250, 25);
+        f.add(title);
+
+        // Sol taraf
+        JLabel nameLbl = new JLabel("Participant name");
+        nameLbl.setBounds(20, 45, 150, 20);
+        f.add(nameLbl);
+
+        JTextField nameField = new JTextField();
+        nameField.setBounds(20, 68, 160, 25);
+        f.add(nameField);
+
+        JLabel wsLbl = new JLabel("Workshop");
+        wsLbl.setBounds(20, 105, 150, 20);
+        f.add(wsLbl);
+
+        String[] workshops = {"Select...", "Robotics", "Design", "Coding"};
+        JComboBox<String> wsBox = new JComboBox<>(workshops);
+        wsBox.setBounds(20, 128, 160, 25);
+        f.add(wsBox);
+
+        // Orta taraf
+        JLabel sessLbl = new JLabel("Session");
+        sessLbl.setBounds(210, 45, 100, 20);
+        f.add(sessLbl);
+
+        JRadioButton morningRb = new JRadioButton("Morning");
+        morningRb.setBounds(210, 68, 80, 25);
+        JRadioButton afternoonRb = new JRadioButton("Afternoon");
+        afternoonRb.setBounds(295, 68, 95, 25);
+
+        ButtonGroup bg = new ButtonGroup();
+        bg.add(morningRb);
+        bg.add(afternoonRb);
+        f.add(morningRb);
+        f.add(afternoonRb);
+
+        JLabel optLbl = new JLabel("Optional materials");
+        optLbl.setBounds(210, 105, 150, 20);
+        f.add(optLbl);
+
+        JCheckBox kitBox = new JCheckBox("Materials kit (+30 TL)");
+        kitBox.setBounds(210, 128, 170, 25);
+        f.add(kitBox);
+
+        JLabel feeTextLbl = new JLabel("Total fee");
+        feeTextLbl.setBounds(210, 165, 70, 25);
+        f.add(feeTextLbl);
+
+        JLabel feeValLbl = new JLabel("0 TL");
+        feeValLbl.setFont(new Font("Arial", Font.BOLD, 13));
+        feeValLbl.setBounds(290, 165, 80, 25);
+        f.add(feeValLbl);
+
+        JButton confirmBtn = new JButton("Confirm");
+        confirmBtn.setBounds(210, 205, 85, 28);
+        f.add(confirmBtn);
+
+        JButton clearBtn = new JButton("Clear");
+        clearBtn.setBounds(305, 205, 75, 28);
+        f.add(clearBtn);
+
+        // Sağ taraf (Summary)
+        JLabel sumLbl = new JLabel("Registration summary");
+        sumLbl.setBounds(410, 45, 160, 20);
+        f.add(sumLbl);
+
+        JTextArea summaryArea = new JTextArea();
+        summaryArea.setBounds(410, 68, 175, 130);
+        summaryArea.setEditable(false);
+        summaryArea.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        f.add(summaryArea);
+
+        // Uyarı etiketi
+        JLabel warningLbl = new JLabel("");
+        warningLbl.setForeground(Color.RED);
+        warningLbl.setBounds(20, 260, 450, 25);
+        f.add(warningLbl);
+
+        // Anlık ücret hesaplama
+        ActionListener feeListener = new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                int idx = wsBox.getSelectedIndex();
+                int total = 0;
+                if (idx == 1) total = 150;
+                else if (idx == 2) total = 100;
+                else if (idx == 3) total = 120;
+
+                if (idx > 0 && kitBox.isSelected()) {
+                    total += 30;
+                }
+                feeValLbl.setText(total + " TL");
+            }
+        };
+
+        wsBox.addActionListener(feeListener);
+        kitBox.addActionListener(feeListener);
+
+        // Confirm butonu
+        confirmBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String name = nameField.getText().trim();
+                int wsIndex = wsBox.getSelectedIndex();
+
+                if (name.isEmpty()) {
+                    warningLbl.setText("Enter participant name.");
+                    return;
+                }
+                if (wsIndex == 0) {
+                    warningLbl.setText("Select a workshop.");
+                    return;
+                }
+                if (!morningRb.isSelected() && !afternoonRb.isSelected()) {
+                    warningLbl.setText("Select a session.");
+                    return;
+                }
+
+                warningLbl.setText("");
+                String wsName = (String) wsBox.getSelectedItem();
+                String session = morningRb.isSelected() ? "Morning" : "Afternoon";
+                String kit = kitBox.isSelected() ? "Yes" : "No";
+                String fee = feeValLbl.getText();
+
+                summaryArea.setText(
+                    "Name: " + name + "\n" +
+                    "Workshop: " + wsName + "\n" +
+                    "Session: " + session + "\n" +
+                    "Materials kit: " + kit + "\n" +
+                    "Total fee: " + fee
+                );
+            }
+        });
+
+        // Clear butonu
+        clearBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                nameField.setText("");
+                wsBox.setSelectedIndex(0);
+                bg.clearSelection();
+                kitBox.setSelected(false);
+                warningLbl.setText("");
+                summaryArea.setText("");
+                feeValLbl.setText("0 TL");
+            }
+        });
+         f.setSize(620, 380);
+        f.setLayout(null);
+        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+f.setVisible(true);
+    }
+}
